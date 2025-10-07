@@ -11,7 +11,7 @@ import {
 import { usePathname } from "next/navigation";
 import Link from 'next/link';
 import { useTranslation } from "@/hooks/use-translation";
-import { LayoutGrid, MessageSquare, Trophy, Info, PlusCircle, Settings, LogOut, Users, BookHeart, ShoppingBag } from "lucide-react";
+import { LayoutGrid, MessageSquare, Trophy, Info, PlusCircle, Settings, LogOut, Users, BookHeart, ShoppingBag, Home } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +21,7 @@ const AppSidebar = () => {
     const { logout } = useAuth();
     
     const menuItems = [
+        { href: "/", label: "Home", icon: Home },
         { href: "/discussions", label: t('header.discussions'), icon: MessageSquare },
         { href: "/posts", label: t('header.share'), icon: PlusCircle },
         { href: "/shop", label: t('header.shop'), icon: ShoppingBag },
@@ -37,7 +38,7 @@ const AppSidebar = () => {
     return (
         <aside className="w-64 flex-col h-screen sticky top-0 bg-card/90 backdrop-blur-sm text-primary-foreground p-4 hidden md:flex border-r">
           <div className="p-4 mb-4 border-b border-border/80">
-             <Link href="/about" className="flex items-center gap-3">
+             <Link href="/" className="flex items-center gap-3">
                 <div className="bg-primary/10 p-2 rounded-lg">
                     <BookHeart className="text-primary" />
                 </div>
@@ -53,7 +54,7 @@ const AppSidebar = () => {
                     <Link href={item.href}>
                         <span className={cn(
                             "flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all text-foreground/70 hover:bg-muted/80 hover:text-foreground",
-                            pathname.startsWith(item.href) && "bg-muted text-foreground border-l-4 border-accent"
+                            (pathname === item.href) && "bg-muted text-foreground border-l-4 border-accent"
                         )}>
                             <item.icon className="h-5 w-5" />
                             <span>{item.label}</span>

@@ -68,7 +68,7 @@ export default function Header() {
       return (
         <header className="sticky top-0 z-40 w-full border-b bg-background/50 px-4 backdrop-blur-lg sm:px-6 h-[60px] flex items-center shadow-sm">
             <div className="flex items-center gap-6 text-sm font-medium">
-                <Link href="/about" className="flex items-center gap-2">
+                <Link href="/" className="flex items-center gap-2">
                     <GraduationCap className="h-7 w-7 text-primary" />
                     <span className="text-xl font-bold">StudySphere</span>
                 </Link>
@@ -89,7 +89,7 @@ export default function Header() {
   if (loading || !isLoggedIn || !user) {
       return (
         <header className="sticky top-0 z-40 w-full border-b bg-background/50 px-4 backdrop-blur-lg sm:px-6 h-[60px] flex items-center shadow-sm">
-             <Link href="/about" className="flex items-center gap-2">
+             <Link href="/" className="flex items-center gap-2">
                 <GraduationCap className="h-7 w-7 text-primary" />
                 <span className="text-xl font-bold">StudySphere</span>
             </Link>
@@ -99,6 +99,7 @@ export default function Header() {
 
   
   const navLinks = [
+    { href: "/", label: "Home" },
     { href: "/discussions", label: t('header.discussions'), icon: MessageSquare },
     { href: "/leaderboard", label: t('header.leaderboard'), icon: Trophy },
     { href: "/people", label: t('header.people'), icon: Users },
@@ -124,7 +125,7 @@ export default function Header() {
                 <SheetDescription className="sr-only">
                     A list of links to navigate the application.
                 </SheetDescription>
-                <Link href="/about" className="flex items-center gap-2">
+                <Link href="/" className="flex items-center gap-2">
                     <Logo />
                     <span className="text-lg font-bold">StudySphere</span>
                 </Link>
@@ -132,7 +133,7 @@ export default function Header() {
             <nav className="grid gap-2 p-4">
                 {navLinks.map(link => (
                     <Link key={link.href} href={link.href} className="flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary">
-                        <link.icon className="h-5 w-5" />
+                        {link.icon && <link.icon className="h-5 w-5" />}
                         {link.label}
                     </Link>
                 ))}
