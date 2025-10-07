@@ -35,7 +35,7 @@ const AppSidebar = () => {
     ]
 
     return (
-        <aside className="w-64 flex-col h-screen sticky top-0 bg-background/50 backdrop-blur-lg text-primary-foreground p-4 hidden md:flex border-r">
+        <aside className="w-64 flex-col h-screen sticky top-0 bg-card/60 backdrop-blur-lg text-primary-foreground p-4 hidden md:flex border-r">
           <div className="p-4 mb-4 border-b border-border/80">
              <Link href="/about" className="flex items-center gap-3">
                 <div className="bg-primary/10 p-2 rounded-lg">

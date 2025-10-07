@@ -109,7 +109,7 @@ export default function Header() {
 
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-card/50 px-4 backdrop-blur-lg sm:px-6 h-[60px] flex items-center shadow-sm">
+    <header className="sticky top-0 z-40 w-full border-b bg-card/60 px-4 backdrop-blur-lg sm:px-6 h-[60px] flex items-center shadow-sm">
       <div className="md:hidden">
         <Sheet>
             <SheetTrigger asChild>
