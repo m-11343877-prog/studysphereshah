@@ -26,8 +26,8 @@ h6 {
     --popover: 0 0% 100%;
     --popover-foreground: 240 10% 10%;
 
-    --primary: 345 52% 61%; /* c08497 - dusty rose */
-    --primary-foreground: 0 0% 100%;
+    --primary: 345 72% 71%; /* Lighter dusty rose for light mode */
+    --primary-foreground: 345 72% 10%;
 
     --secondary: 13 82% 80%; /* Lighter peachy color */
     --secondary-foreground: 13 82% 10%;
@@ -90,16 +90,11 @@ h6 {
     @apply border-border;
   }
   body {
-    background: linear-gradient(135deg, hsl(var(--secondary) / 0.8), hsl(var(--accent) / 0.8));
-    background-attachment: fixed;
+    background-color: hsl(var(--background));
     @apply text-foreground;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     transition: var(--transition);
-  }
-  .dark body {
-      background: linear-gradient(135deg, hsl(var(--secondary) / 0.3), hsl(var(--accent) / 0.3), hsl(var(--background)));
-      background-attachment: fixed;
   }
 }
 
