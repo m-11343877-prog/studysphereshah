@@ -157,7 +157,7 @@ export async function createPost(post: Omit<Post, 'id' | 'createdAt' | 'comments
     
     const updates: { [key: string]: any } = {
       exp: increment(100),
-      points: increment(100),
+      points: increment(10),
       level: newLevel,
     };
 
@@ -207,7 +207,7 @@ export async function addCommentToPost(data: { postId: string, text: string, aut
         
         const updates: { [key: string]: any } = {
             exp: increment(20),
-            points: increment(20),
+            points: increment(2),
             level: newLevel,
         };
 
@@ -243,7 +243,7 @@ export async function deletePost(postId: string, userId: string): Promise<void> 
     const userRef = doc(db, 'users', userId);
     batch.update(userRef, {
         exp: increment(-100),
-        points: increment(-100),
+        points: increment(-10),
     });
     
     batch.commit().catch(async (serverError) => {
@@ -284,7 +284,7 @@ export async function updatePostLike(postId: string, userId: string): Promise<vo
             // Deduct EXP and points from post author
             const authorUpdates: { [key: string]: any } = { 
                 exp: increment(-20), 
-                points: increment(-20) 
+                points: increment(-2) 
             };
             transaction.update(postAuthorRef, authorUpdates);
 
@@ -301,7 +301,7 @@ export async function updatePostLike(postId: string, userId: string): Promise<vo
             
             const updates: { [key: string]: any } = {
                 exp: increment(20),
-                points: increment(20),
+                points: increment(2),
                 level: newLevel
             };
             
@@ -385,7 +385,7 @@ export async function createDiscussion(data: { title: string; category: string; 
         
         const updates: { [key: string]: any } = {
             exp: increment(100),
-            points: increment(100),
+            points: increment(10),
             level: newLevel,
         };
 
@@ -438,7 +438,7 @@ export async function addReplyToDiscussion(data: { discussionId: string; text: s
         
         const updates: { [key: string]: any } = {
             exp: increment(20),
-            points: increment(20),
+            points: increment(2),
             level: newLevel,
         };
 
@@ -510,7 +510,7 @@ export async function updateDiscussionVote(discussionId: string, userId: string,
                 transaction.update(discussionRef, { upvoters: arrayRemove(userId) });
                 voteChange = -1;
                 // Deduct EXP from author
-                const authorUpdates: { [key: string]: any } = { exp: increment(-10), points: increment(-10) };
+                const authorUpdates: { [key: string]: any } = { exp: increment(-10), points: increment(-1) };
                 transaction.update(authorRef, authorUpdates);
             } else { // User is adding an upvote
                 transaction.update(discussionRef, { upvoters: arrayUnion(userId) });
@@ -519,7 +519,7 @@ export async function updateDiscussionVote(discussionId: string, userId: string,
                 const authorOldLevel = authorData.level || 1;
                 const authorNewExp = (authorData.exp || 0) + 10;
                 const authorNewLevel = calculateLevel(authorNewExp);
-                const authorUpdates: { [key: string]: any } = { exp: increment(10), points: increment(10), level: authorNewLevel };
+                const authorUpdates: { [key: string]: any } = { exp: increment(10), points: increment(1), level: authorNewLevel };
                 if (authorNewLevel > authorOldLevel) {
                     authorUpdates.studyBucks = increment(authorNewLevel * 5);
                 }
@@ -541,7 +541,7 @@ export async function updateDiscussionVote(discussionId: string, userId: string,
                     transaction.update(discussionRef, { upvoters: arrayRemove(userId) });
                     voteChange = -2;
                     // Deduct EXP from author, no points deduction for downvote change
-                    const authorUpdates: { [key: string]: any } = { exp: increment(-10), points: increment(-10) };
+                    const authorUpdates: { [key: string]: any } = { exp: increment(-10), points: increment(-1) };
                     transaction.update(authorRef, authorUpdates);
                 }
             }
