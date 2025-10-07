@@ -25,6 +25,9 @@ import {
 import type { Post, User, Discussion, DiscussionMessage, Comment, TeacherApplication } from './types';
 import { notFound } from 'next/navigation';
 import { calculateLevel } from './level-system';
+import { errorEmitter } from '@/firebase/error-emitter';
+import { FirestorePermissionError, type SecurityRuleContext } from '@/firebase/errors';
+
 
 // Helper to convert Firestore Timestamps to serializable ISO strings
 const formatTimestamps = (obj: any): any => {
@@ -58,7 +61,15 @@ export async function createUser(user: User): Promise<void> {
     ...user,
     createdAt: serverTimestamp(),
   };
-  await setDoc(doc(db, 'users', user.id), userData);
+  const userRef = doc(db, 'users', user.id);
+  setDoc(userRef, userData).catch(async (serverError) => {
+      const permissionError = new FirestorePermissionError({
+          path: userRef.path,
+          operation: 'create',
+          requestResourceData: userData,
+      } satisfies SecurityRuleContext);
+      errorEmitter.emit('permission-error', permissionError);
+  });
 }
 
 export async function getUser(uid: string): Promise<User | null> {
@@ -81,7 +92,14 @@ export async function getUsers(): Promise<User[]> {
 
 export async function updateUser(uid: string, data: Partial<User>): Promise<void> {
   const userRef = doc(db, 'users', uid);
-  await updateDoc(userRef, data);
+  updateDoc(userRef, data).catch(async (serverError) => {
+      const permissionError = new FirestorePermissionError({
+          path: userRef.path,
+          operation: 'update',
+          requestResourceData: data,
+      } satisfies SecurityRuleContext);
+      errorEmitter.emit('permission-error', permissionError);
+  });
 }
 
 // Post Functions
@@ -114,10 +132,9 @@ export async function getPost(id: string): Promise<Post | null> {
 
 export async function createPost(post: Omit<Post, 'id' | 'createdAt' | 'comments' | 'likesCount' | 'likers'>): Promise<string> {
   const userRef = doc(db, 'users', post.authorId);
-  
   const postRef = doc(collection(db, 'posts'));
 
-  await runTransaction(db, async (transaction) => {
+  runTransaction(db, async (transaction) => {
     const userSnap = await transaction.get(userRef);
     if (!userSnap.exists()) {
       throw new Error("Author not found");
@@ -138,7 +155,7 @@ export async function createPost(post: Omit<Post, 'id' | 'createdAt' | 'comments
     const newExp = (authorData.exp || 0) + 100;
     const newLevel = calculateLevel(newExp);
     
-    const updates: Partial<User> = {
+    const updates: { [key: string]: any } = {
       exp: increment(100),
       points: increment(100),
       level: newLevel,
@@ -149,6 +166,13 @@ export async function createPost(post: Omit<Post, 'id' | 'createdAt' | 'comments
     }
     
     transaction.update(userRef, updates);
+  }).catch(async (serverError) => {
+      const permissionError = new FirestorePermissionError({
+          path: postRef.path,
+          operation: 'create',
+          requestResourceData: post,
+      } satisfies SecurityRuleContext);
+      errorEmitter.emit('permission-error', permissionError);
   });
   
   return postRef.id;
@@ -158,8 +182,9 @@ export async function createPost(post: Omit<Post, 'id' | 'createdAt' | 'comments
 export async function addCommentToPost(data: { postId: string, text: string, author: User, authorId: string }): Promise<void> {
     const postRef = doc(db, 'posts', data.postId);
     const userRef = doc(db, 'users', data.authorId);
+    const commentRef = doc(collection(postRef, 'comments'));
     
-    await runTransaction(db, async (transaction) => {
+    runTransaction(db, async (transaction) => {
         const userSnap = await transaction.get(userRef);
         if (!userSnap.exists()) {
             throw new Error("Author not found");
@@ -167,20 +192,20 @@ export async function addCommentToPost(data: { postId: string, text: string, aut
         const authorData = userSnap.data() as User;
 
         // 1. Add new comment to the comments subcollection
-        const commentRef = doc(collection(postRef, 'comments'));
-        transaction.set(commentRef, {
+        const newCommentData = {
             author: data.author,
             authorId: data.authorId,
             text: data.text,
             createdAt: serverTimestamp(),
-        });
+        };
+        transaction.set(commentRef, newCommentData);
 
         // 2. Award EXP and Points to the user for commenting
         const oldLevel = authorData.level || 1;
         const newExp = (authorData.exp || 0) + 20;
         const newLevel = calculateLevel(newExp);
-
-        const updates: Partial<User> = {
+        
+        const updates: { [key: string]: any } = {
             exp: increment(20),
             points: increment(20),
             level: newLevel,
@@ -191,6 +216,13 @@ export async function addCommentToPost(data: { postId: string, text: string, aut
         }
 
         transaction.update(userRef, updates);
+    }).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: commentRef.path,
+            operation: 'create',
+            requestResourceData: { text: data.text, authorId: data.authorId },
+        } satisfies SecurityRuleContext);
+        errorEmitter.emit('permission-error', permissionError);
     });
 }
 
@@ -214,18 +246,19 @@ export async function deletePost(postId: string, userId: string): Promise<void> 
         points: increment(-100),
     });
     
-    // Note: Deleting subcollections (like comments) from the client/server-side SDK is complex.
-    // A better approach is using a Firebase Cloud Function triggered on document deletion.
-    // For this implementation, we will delete the main post and accept orphaned comments,
-    // which won't be visible anyway once the post is gone.
-
-    await batch.commit();
+    batch.commit().catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: postRef.path,
+            operation: 'delete',
+        } satisfies SecurityRuleContext);
+        errorEmitter.emit('permission-error', permissionError);
+    });
 }
 
 export async function updatePostLike(postId: string, userId: string): Promise<void> {
     const postRef = doc(db, 'posts', postId);
     
-    await runTransaction(db, async (transaction) => {
+    runTransaction(db, async (transaction) => {
         const postSnap = await transaction.get(postRef);
         if (!postSnap.exists()) {
             throw new Error("Post not found");
@@ -249,17 +282,11 @@ export async function updatePostLike(postId: string, userId: string): Promise<vo
                 likesCount: increment(-1)
             });
             // Deduct EXP and points from post author
-            const oldLevel = postAuthorData.level || 1;
-            const newExp = (postAuthorData.exp || 0) - 20;
-            const newLevel = calculateLevel(newExp);
-
-            const updates: Partial<User> = {
-                exp: increment(-20),
-                points: increment(-20),
-                level: newLevel
+            const authorUpdates: { [key: string]: any } = { 
+                exp: increment(-20), 
+                points: increment(-20) 
             };
-            
-            transaction.update(postAuthorRef, updates);
+            transaction.update(postAuthorRef, authorUpdates);
 
         } else {
             // User is liking the post
@@ -272,7 +299,7 @@ export async function updatePostLike(postId: string, userId: string): Promise<vo
             const newExp = (postAuthorData.exp || 0) + 20;
             const newLevel = calculateLevel(newExp);
             
-            const updates: Partial<User> = {
+            const updates: { [key: string]: any } = {
                 exp: increment(20),
                 points: increment(20),
                 level: newLevel
@@ -284,6 +311,12 @@ export async function updatePostLike(postId: string, userId: string): Promise<vo
 
             transaction.update(postAuthorRef, updates);
         }
+    }).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: postRef.path,
+            operation: 'update',
+        } satisfies SecurityRuleContext);
+        errorEmitter.emit('permission-error', permissionError);
     });
 }
 
@@ -316,7 +349,7 @@ export async function getDiscussion(id: string): Promise<Discussion | null> {
 export async function createDiscussion(data: { title: string; category: string; message: string; author: User; }): Promise<string> {
     const discussionRef = doc(collection(db, 'discussions'));
     
-    await runTransaction(db, async (transaction) => {
+    runTransaction(db, async (transaction) => {
         const userRef = doc(db, 'users', data.author.id);
         const userSnap = await transaction.get(userRef);
         if (!userSnap.exists()) {
@@ -350,7 +383,7 @@ export async function createDiscussion(data: { title: string; category: string; 
         const newExp = (authorData.exp || 0) + 100;
         const newLevel = calculateLevel(newExp);
         
-        const updates: Partial<User> = {
+        const updates: { [key: string]: any } = {
             exp: increment(100),
             points: increment(100),
             level: newLevel,
@@ -361,6 +394,13 @@ export async function createDiscussion(data: { title: string; category: string; 
         }
         
         transaction.update(userRef, updates);
+    }).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: discussionRef.path,
+            operation: 'create',
+            requestResourceData: data,
+        } satisfies SecurityRuleContext);
+        errorEmitter.emit('permission-error', permissionError);
     });
     
     return discussionRef.id;
@@ -370,7 +410,7 @@ export async function addReplyToDiscussion(data: { discussionId: string; text: s
     const discussionRef = doc(db, 'discussions', data.discussionId);
     const userRef = doc(db, 'users', data.author.id);
     
-    await runTransaction(db, async (transaction) => {
+    runTransaction(db, async (transaction) => {
         const userSnap = await transaction.get(userRef);
         if (!userSnap.exists()) {
             throw new Error("Author not found");
@@ -396,7 +436,7 @@ export async function addReplyToDiscussion(data: { discussionId: string; text: s
         const newExp = (authorData.exp || 0) + 20;
         const newLevel = calculateLevel(newExp);
         
-        const updates: Partial<User> = {
+        const updates: { [key: string]: any } = {
             exp: increment(20),
             points: increment(20),
             level: newLevel,
@@ -407,46 +447,53 @@ export async function addReplyToDiscussion(data: { discussionId: string; text: s
         }
         
         transaction.update(userRef, updates);
+    }).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: discussionRef.path,
+            operation: 'update',
+            requestResourceData: { messageCount: 'increment', lastActivity: 'serverTimestamp' },
+        } satisfies SecurityRuleContext);
+        errorEmitter.emit('permission-error', permissionError);
     });
 }
 
 
 export async function updateDiscussionVote(discussionId: string, userId: string, voteType: 'upvote' | 'downvote') {
     const discussionRef = doc(db, 'discussions', discussionId);
-    const voterRef = doc(db, 'users', userId);
-
-    await runTransaction(db, async (transaction) => {
+    
+    runTransaction(db, async (transaction) => {
         const discussionSnap = await transaction.get(discussionRef);
         if (!discussionSnap.exists()) {
             throw new Error("Discussion not found");
         }
-        const voterSnap = await transaction.get(voterRef);
-        if (!voterSnap.exists()) {
-            throw new Error("Voter not found");
-        }
         
         const discussionData = discussionSnap.data();
-        const voterData = voterSnap.data() as User;
-        
         const authorRef = doc(db, 'users', discussionData.author.id);
         const authorSnap = await transaction.get(authorRef);
         if (!authorSnap.exists()) {
             throw new Error("Author not found");
         }
         const authorData = authorSnap.data() as User;
+        
+        const voterRef = doc(db, 'users', userId);
+        const voterSnap = await transaction.get(voterRef);
+        if(!voterSnap.exists()) {
+            throw new Error("Voter not found");
+        }
+        const voterData = voterSnap.data() as User;
 
         const upvoters = discussionData.upvoters || [];
         const downvoters = discussionData.downvoters || [];
         const userHasUpvoted = upvoters.includes(userId);
         const userHasDownvoted = downvoters.includes(userId);
         let voteChange = 0;
-
+        
         // Award voter 10 EXP for the action
         const voterOldLevel = voterData.level || 1;
         const voterNewExp = (voterData.exp || 0) + 10;
         const voterNewLevel = calculateLevel(voterNewExp);
 
-        const voterUpdates: Partial<User> = {
+        const voterUpdates: { [key: string]: any } = {
             exp: increment(10),
             points: increment(10),
             level: voterNewLevel,
@@ -463,7 +510,7 @@ export async function updateDiscussionVote(discussionId: string, userId: string,
                 transaction.update(discussionRef, { upvoters: arrayRemove(userId) });
                 voteChange = -1;
                 // Deduct EXP from author
-                const authorUpdates: Partial<User> = { exp: increment(-10), points: increment(-10) };
+                const authorUpdates: { [key: string]: any } = { exp: increment(-10), points: increment(-10) };
                 transaction.update(authorRef, authorUpdates);
             } else { // User is adding an upvote
                 transaction.update(discussionRef, { upvoters: arrayUnion(userId) });
@@ -472,7 +519,7 @@ export async function updateDiscussionVote(discussionId: string, userId: string,
                 const authorOldLevel = authorData.level || 1;
                 const authorNewExp = (authorData.exp || 0) + 10;
                 const authorNewLevel = calculateLevel(authorNewExp);
-                const authorUpdates: Partial<User> = { exp: increment(10), points: increment(10), level: authorNewLevel };
+                const authorUpdates: { [key: string]: any } = { exp: increment(10), points: increment(10), level: authorNewLevel };
                 if (authorNewLevel > authorOldLevel) {
                     authorUpdates.studyBucks = increment(authorNewLevel * 5);
                 }
@@ -494,7 +541,7 @@ export async function updateDiscussionVote(discussionId: string, userId: string,
                     transaction.update(discussionRef, { upvoters: arrayRemove(userId) });
                     voteChange = -2;
                     // Deduct EXP from author, no points deduction for downvote change
-                    const authorUpdates: Partial<User> = { exp: increment(-10) };
+                    const authorUpdates: { [key: string]: any } = { exp: increment(-10), points: increment(-10) };
                     transaction.update(authorRef, authorUpdates);
                 }
             }
@@ -503,6 +550,13 @@ export async function updateDiscussionVote(discussionId: string, userId: string,
         if (voteChange !== 0) {
             transaction.update(discussionRef, { votes: increment(voteChange) });
         }
+    }).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: discussionRef.path,
+            operation: 'update',
+            requestResourceData: { voteType },
+        } satisfies SecurityRuleContext);
+        errorEmitter.emit('permission-error', permissionError);
     });
 }
 
@@ -514,7 +568,15 @@ export async function createTeacherApplication(application: Omit<TeacherApplicat
         ...application,
         createdAt: serverTimestamp(),
     };
-    const docRef = await addDoc(applicationsCol, newApplicationData);
+    const docRef = await addDoc(applicationsCol, newApplicationData).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: collection(db, 'applications').path,
+            operation: 'create',
+            requestResourceData: newApplicationData
+        } satisfies SecurityRuleContext);
+        errorEmitter.emit('permission-error', permissionError);
+        throw serverError; // rethrow to let the caller know it failed
+    });
     return docRef.id;
 }
 
@@ -523,33 +585,36 @@ export async function createTeacherApplication(application: Omit<TeacherApplicat
 export async function purchaseItem(userId: string, itemId: string, itemPrice: number): Promise<void> {
     const userRef = doc(db, 'users', userId);
     
-    try {
-        await runTransaction(db, async (transaction) => {
-            const userDoc = await transaction.get(userRef);
-            if (!userDoc.exists()) {
-                throw new Error("User not found.");
-            }
+    runTransaction(db, async (transaction) => {
+        const userDoc = await transaction.get(userRef);
+        if (!userDoc.exists()) {
+            throw new Error("User not found.");
+        }
 
-            const userData = userDoc.data();
-            const currentStudyBucks = userData.studyBucks || 0;
+        const userData = userDoc.data();
+        const currentStudyBucks = userData.studyBucks || 0;
 
-            if (currentStudyBucks < itemPrice) {
-                throw new Error("Not enough StudyBucks to purchase this item.");
-            }
-            
-            const inventory = userData.inventory || [];
-            if (inventory.includes(itemId)) {
-                throw new Error("You already own this item.");
-            }
+        if (currentStudyBucks < itemPrice) {
+            throw new Error("Not enough StudyBucks to purchase this item.");
+        }
+        
+        const inventory = userData.inventory || [];
+        if (inventory.includes(itemId)) {
+            throw new Error("You already own this item.");
+        }
 
-            transaction.update(userRef, {
-                studyBucks: increment(-itemPrice),
-                inventory: arrayUnion(itemId)
-            });
+        transaction.update(userRef, {
+            studyBucks: increment(-itemPrice),
+            inventory: arrayUnion(itemId)
         });
-    } catch (e: any) {
-        console.error("Purchase transaction failed: ", e);
+    }).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: userRef.path,
+            operation: 'update',
+            requestResourceData: { studyBucks: `decrement by ${itemPrice}`, inventory: `add ${itemId}` }
+        } satisfies SecurityRuleContext);
+        errorEmitter.emit('permission-error', permissionError);
         // Re-throw the specific error message to be displayed to the user
-        throw e;
-    }
+        throw serverError;
+    });
 }

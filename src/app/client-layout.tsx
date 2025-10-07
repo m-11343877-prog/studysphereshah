@@ -8,6 +8,7 @@ import { Toaster } from "@/components/ui/toaster";
 import { usePathname } from "next/navigation";
 import AppSidebar from "@/components/layout/app-sidebar";
 import { useAuth } from "@/contexts/auth-context";
+import { FirebaseErrorListener } from "@/components/FirebaseErrorListener";
 
 
 export default function ClientLayout({
@@ -34,6 +35,7 @@ export default function ClientLayout({
             <Header />
             <main className="flex-1 w-full">{children}</main>
             <Toaster />
+            <FirebaseErrorListener />
         </div>
       )
   }
@@ -54,6 +56,7 @@ export default function ClientLayout({
             </div>
         </div>
         <Toaster />
+        <FirebaseErrorListener />
       </div>
   );
 }
