@@ -90,7 +90,7 @@ h6 {
     @apply border-border;
   }
   body {
-    background: linear-gradient(to bottom, hsl(var(--background)), hsl(var(--muted)));
+    background: linear-gradient(135deg, hsl(var(--secondary) / 0.8), hsl(var(--accent) / 0.8));
     background-attachment: fixed;
     @apply text-foreground;
     -webkit-font-smoothing: antialiased;
@@ -98,7 +98,7 @@ h6 {
     transition: var(--transition);
   }
   .dark body {
-      background: linear-gradient(to bottom, hsl(var(--background)), hsl(348 31% 5%));
+      background: linear-gradient(135deg, hsl(var(--secondary) / 0.3), hsl(var(--accent) / 0.3), hsl(var(--background)));
       background-attachment: fixed;
   }
 }
