@@ -13,6 +13,13 @@ import { useState, useEffect, useCallback } from "react";
 import { useAuth } from "@/contexts/auth-context";
 import { useToast } from "@/hooks/use-toast";
 import { useRouter } from "next/navigation";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import NewDiscussionForm from "@/components/new-discussion-form";
 
 
 type SortType = 'Latest' | 'Most Popular' | 'Trending' | 'Unanswered';
@@ -64,6 +71,7 @@ export default function DiscussionsPage() {
   const [originalDiscussions, setOriginalDiscussions] = useState<Discussion[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
+  const [isFormOpen, setIsFormOpen] = useState(false);
 
   const fetchDiscussions = useCallback(async () => {
     setLoading(true);
@@ -95,8 +103,8 @@ export default function DiscussionsPage() {
     <div className="container mx-auto py-8">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
             <main className="lg:col-span-3 space-y-6">
-                <div className="bg-card rounded-2xl p-6 shadow-sm border">
-                  <div className="relative">
+                <div className="bg-card rounded-2xl p-6 shadow-sm border flex justify-between items-center">
+                  <div className="relative flex-grow">
                     <Input
                       type="text"
                       placeholder={t('discussions.search_placeholder')}
@@ -108,7 +116,23 @@ export default function DiscussionsPage() {
                       <Search className="h-5 w-5" />
                     </div>
                   </div>
+                   <Button onClick={() => setIsFormOpen(!isFormOpen)} className="ml-4">
+                        <Plus className="mr-2 h-4 w-4" />
+                        New Discussion
+                    </Button>
                 </div>
+
+                <Accordion type="single" collapsible value={isFormOpen ? "item-1" : ""} onValueChange={(value) => setIsFormOpen(!!value)} className="w-full">
+                  <AccordionItem value="item-1" className="border-none">
+                    <AccordionContent>
+                      <NewDiscussionForm onDiscussionCreated={() => {
+                          fetchDiscussions();
+                          setIsFormOpen(false);
+                      }} />
+                    </AccordionContent>
+                  </AccordionItem>
+                </Accordion>
+
 
                 {loading ? (
                     <div className="space-y-4">
