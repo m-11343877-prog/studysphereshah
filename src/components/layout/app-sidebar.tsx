@@ -35,13 +35,13 @@ const AppSidebar = () => {
     ]
 
     return (
-        <aside className="w-64 flex-col h-screen sticky top-0 bg-gradient-to-b from-primary to-secondary text-primary-foreground p-4 hidden md:flex">
-          <div className="p-4 mb-4 border-b border-primary-foreground/20">
+        <aside className="w-64 flex-col h-screen sticky top-0 bg-background/50 backdrop-blur-lg text-primary-foreground p-4 hidden md:flex border-r">
+          <div className="p-4 mb-4 border-b border-border/80">
              <Link href="/about" className="flex items-center gap-3">
-                <div className="bg-primary-foreground/90 p-2 rounded-lg">
+                <div className="bg-primary/10 p-2 rounded-lg">
                     <BookHeart className="text-primary" />
                 </div>
-                <span className="text-xl font-bold font-headline text-primary-foreground">
+                <span className="text-xl font-bold font-headline text-foreground">
                     StudySphere
                 </span>
             </Link>
@@ -52,8 +52,8 @@ const AppSidebar = () => {
                 <li key={item.href}>
                     <Link href={item.href}>
                         <span className={cn(
-                            "flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all hover:bg-primary-foreground/10",
-                            pathname.startsWith(item.href) && "bg-primary-foreground/10 border-l-4 border-accent"
+                            "flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all text-foreground/70 hover:bg-muted/80 hover:text-foreground",
+                            pathname.startsWith(item.href) && "bg-muted text-foreground border-l-4 border-accent"
                         )}>
                             <item.icon className="h-5 w-5" />
                             <span>{item.label}</span>
@@ -68,15 +68,15 @@ const AppSidebar = () => {
                     {item.href ? (
                         <Link href={item.href}>
                              <span className={cn(
-                                "flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all hover:bg-primary-foreground/10",
-                                pathname.startsWith(item.href) && "bg-primary-foreground/10"
+                                "flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all text-foreground/70 hover:bg-muted/80 hover:text-foreground",
+                                pathname.startsWith(item.href) && "bg-muted text-foreground"
                             )}>
                                 <item.icon className="h-5 w-5" />
                                 <span>{item.label}</span>
                             </span>
                         </Link>
                     ) : (
-                         <button onClick={item.onClick} className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all hover:bg-primary-foreground/10">
+                         <button onClick={item.onClick} className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all text-foreground/70 hover:bg-muted/80 hover:text-foreground">
                             <item.icon className="h-5 w-5" />
                             <span>{item.label}</span>
                         </button>

@@ -66,7 +66,7 @@ export default function Header() {
   // Don't render the main app header if not logged in and not on an auth page
   if (!isLoggedIn && !isAuthPage) {
       return (
-        <header className="sticky top-0 z-40 w-full border-b bg-card/80 px-4 backdrop-blur-sm sm:px-6 h-[60px] flex items-center shadow-sm">
+        <header className="sticky top-0 z-40 w-full border-b bg-background/50 px-4 backdrop-blur-lg sm:px-6 h-[60px] flex items-center shadow-sm">
             <div className="flex items-center gap-6 text-sm font-medium">
                 <Link href="/about" className="flex items-center gap-2">
                     <GraduationCap className="h-7 w-7 text-primary" />
@@ -88,7 +88,7 @@ export default function Header() {
   // If loading or not logged in, render minimal header
   if (loading || !isLoggedIn || !user) {
       return (
-        <header className="sticky top-0 z-40 w-full border-b bg-card/80 px-4 backdrop-blur-sm sm:px-6 h-[60px] flex items-center shadow-sm">
+        <header className="sticky top-0 z-40 w-full border-b bg-background/50 px-4 backdrop-blur-lg sm:px-6 h-[60px] flex items-center shadow-sm">
              <Link href="/about" className="flex items-center gap-2">
                 <GraduationCap className="h-7 w-7 text-primary" />
                 <span className="text-xl font-bold">StudySphere</span>
@@ -109,7 +109,7 @@ export default function Header() {
 
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b bg-card/80 px-4 backdrop-blur-sm sm:px-6 h-[60px] flex items-center shadow-sm">
+    <header className="sticky top-0 z-40 w-full border-b bg-card/50 px-4 backdrop-blur-lg sm:px-6 h-[60px] flex items-center shadow-sm">
       <div className="md:hidden">
         <Sheet>
             <SheetTrigger asChild>
@@ -152,8 +152,7 @@ export default function Header() {
       <div className="ml-auto flex items-center gap-4">
         <div className="flex items-center gap-3 rounded-full bg-muted/50 px-3 py-1.5 text-sm font-medium">
             <div className="flex items-center gap-2">
-                <ChevronUp className="h-5 w-5 text-primary" />
-                <span className="font-semibold">{user.level}</span>
+                <span className="font-semibold">Lvl {user.level}</span>
             </div>
             <Progress value={levelProgress.progressPercentage} className="w-20 h-1.5" />
         </div>
