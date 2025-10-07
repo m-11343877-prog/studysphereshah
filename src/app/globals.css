@@ -20,7 +20,7 @@ h6 {
     --background: 345 60% 98%; /* Very light pinkish-white */
     --foreground: 240 10% 10%; /* almost black */
 
-    --card: 0 0% 100%;
+    --card: 345 30% 99%;
     --card-foreground: 240 10% 10%;
 
     --popover: 0 0% 100%;
@@ -32,7 +32,7 @@ h6 {
     --secondary: 13 82% 80%; /* Lighter peachy color */
     --secondary-foreground: 13 82% 10%;
 
-    --muted: 345 40% 94%; /* Light pinkish-gray */
+    --muted: 345 40% 96%; /* Lighter pinkish-gray */
     --muted-foreground: 345 20% 40%;
 
     --accent: 189 29% 70%; /* b0d0d3 - muted cyan */
