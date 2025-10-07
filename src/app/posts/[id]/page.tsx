@@ -10,7 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import CommentSection from '@/components/comment-section';
 import { Separator } from '@/components/ui/separator';
-import { Loader2, BookOpen, BrainCircuit, Trash2, Shield } from 'lucide-react';
+import { Loader2, BookOpen, BrainCircuit, Trash2, Shield, Flag } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
 import Link from 'next/link';
 import { format } from 'date-fns';
@@ -28,7 +28,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
-import { deletePostAction } from '@/app/actions';
+import { deletePostAction, createReportAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 
 export default function PostDetailPage() {
@@ -42,6 +42,7 @@ export default function PostDetailPage() {
   const [post, setPost] = useState<Post | null>(null);
   const [loading, setLoading] = useState(true);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isReporting, setIsReporting] = useState(false);
 
   const fetchPost = useCallback(async () => {
     setLoading(true);
@@ -83,6 +84,32 @@ export default function PostDetailPage() {
     }
   };
 
+  const handleReportPost = async () => {
+    if (!post || !currentUser) {
+        toast({ title: "Error", description: "You must be logged in to report content.", variant: "destructive" });
+        return;
+    }
+     if (currentUser.id === post.authorId) {
+      toast({ title: "Cannot Report", description: "You cannot report your own content.", variant: "destructive" });
+      return;
+    }
+
+    setIsReporting(true);
+    try {
+      await createReportAction({
+        contentType: 'post',
+        contentId: post.id,
+        contentCreatorId: post.authorId,
+        reportedById: currentUser.id
+      });
+      toast({ title: "Content Reported", description: "Thank you for your feedback. An admin will review this post." });
+    } catch (error: any) {
+      toast({ title: "Reporting Failed", description: error.message || "Could not submit report. Please try again.", variant: "destructive" });
+    } finally {
+      setIsReporting(false);
+    }
+  }
+
   if (loading) {
     return <div className="flex justify-center items-center h-screen"><Loader2 className="h-8 w-8 animate-spin" /></div>;
   }
@@ -116,32 +143,59 @@ export default function PostDetailPage() {
                     <Badge variant="secondary">{post.gradeLevel}</Badge>
                     <Badge variant="secondary">{post.type === 'method' ? t('post.type_method') : t('post.type_knowledge')}</Badge>
                 </div>
-                {isAuthor && (
-                    <AlertDialog>
-                        <AlertDialogTrigger asChild>
-                            <Button variant="destructive" size="sm" className="flex items-center gap-2">
-                                <Trash2 className="h-4 w-4" />
-                                <span>Delete</span>
-                            </Button>
-                        </AlertDialogTrigger>
-                        <AlertDialogContent>
-                            <AlertDialogHeader>
-                                <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                This action cannot be undone. This will permanently delete your contribution
-                                and remove your data from our servers.
-                                </AlertDialogDescription>
-                            </AlertDialogHeader>
-                            <AlertDialogFooter>
-                                <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
-                                <AlertDialogAction onClick={handleDeletePost} disabled={isDeleting}>
-                                {isDeleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                                Continue
-                                </AlertDialogAction>
-                            </AlertDialogFooter>
-                        </AlertDialogContent>
-                    </AlertDialog>
-                )}
+                <div className="flex items-center gap-2">
+                    {isAuthor && (
+                        <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <Button variant="destructive" size="sm" className="flex items-center gap-2">
+                                    <Trash2 className="h-4 w-4" />
+                                    <span>Delete</span>
+                                </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                    This action cannot be undone. This will permanently delete your contribution
+                                    and remove your data from our servers.
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel disabled={isDeleting}>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction onClick={handleDeletePost} disabled={isDeleting}>
+                                    {isDeleting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                    Continue
+                                    </AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
+                    )}
+                    {currentUser && !isAuthor && (
+                         <AlertDialog>
+                            <AlertDialogTrigger asChild>
+                                <Button variant="outline" size="sm" className="flex items-center gap-2 text-destructive border-destructive/50 hover:bg-destructive/10">
+                                    <Flag className="h-4 w-4" />
+                                    <span>Report</span>
+                                </Button>
+                            </AlertDialogTrigger>
+                            <AlertDialogContent>
+                                <AlertDialogHeader>
+                                    <AlertDialogTitle>Report this post?</AlertDialogTitle>
+                                    <AlertDialogDescription>
+                                        Are you sure you want to report this contribution? This will flag it for review by an administrator.
+                                    </AlertDialogDescription>
+                                </AlertDialogHeader>
+                                <AlertDialogFooter>
+                                    <AlertDialogCancel disabled={isReporting}>Cancel</AlertDialogCancel>
+                                    <AlertDialogAction onClick={handleReportPost} disabled={isReporting}>
+                                        {isReporting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                        Confirm Report
+                                    </AlertDialogAction>
+                                </AlertDialogFooter>
+                            </AlertDialogContent>
+                        </AlertDialog>
+                    )}
+                </div>
             </div>
             <h1 className="text-3xl md:text-4xl font-bold font-headline tracking-tight text-primary">
               {post.title}

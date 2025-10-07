@@ -10,10 +10,21 @@ import { type Comment } from "@/lib/types";
 import { useTranslation } from "@/hooks/use-translation";
 import { formatDistanceToNow } from 'date-fns';
 import { useAuth } from '@/contexts/auth-context';
-import { addCommentAction } from '@/app/actions';
+import { addCommentAction, createReportAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
-import { Loader2, Shield } from 'lucide-react';
+import { Loader2, Shield, Flag } from 'lucide-react';
 import { Badge } from './ui/badge';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 type CommentSectionProps = {
     comments: Comment[];
@@ -27,6 +38,7 @@ export default function CommentSection({ comments, postId, onCommentPosted }: Co
   const { toast } = useToast();
   const [commentText, setCommentText] = React.useState('');
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [isReporting, setIsReporting] = React.useState(false);
 
   const formatDate = (dateString: string | undefined) => {
     if (!dateString) return '';
@@ -65,6 +77,31 @@ export default function CommentSection({ comments, postId, onCommentPosted }: Co
     }
   };
 
+  const handleReport = async (commentId: string, creatorId: string) => {
+    if (!user) {
+      toast({ title: "Please log in to report content.", variant: "destructive" });
+      return;
+    }
+    if (user.id === creatorId) {
+      toast({ title: "Cannot Report", description: "You cannot report your own content.", variant: "destructive" });
+      return;
+    }
+    setIsReporting(true);
+    try {
+      await createReportAction({
+        contentType: 'comment',
+        contentId: commentId,
+        contentCreatorId: creatorId,
+        reportedById: user.id
+      });
+      toast({ title: "Content Reported", description: "Thank you for your feedback. An admin will review this." });
+    } catch (error: any) {
+      toast({ title: "Reporting Failed", description: error.message || "Could not submit report.", variant: "destructive" });
+    } finally {
+      setIsReporting(false);
+    }
+  }
+
   return (
     <section className="space-y-6">
       <h2 className="text-2xl font-bold font-headline">
@@ -73,6 +110,8 @@ export default function CommentSection({ comments, postId, onCommentPosted }: Co
       <div className="space-y-6">
         {comments.map((comment) => {
            const displayRole = comment.author.role === 'admin' ? comment.author.baseRole : comment.author.role;
+           const isAuthor = user?.id === comment.authorId;
+
            return (
               <div key={comment.id} className="flex gap-4">
                 <Link href={`/profile/${comment.author.id}`}>
@@ -90,6 +129,31 @@ export default function CommentSection({ comments, postId, onCommentPosted }: Co
                     <p className="text-xs text-muted-foreground">{formatDate(comment.createdAt as string)}</p>
                   </div>
                   <p className="text-foreground/90">{comment.text}</p>
+                   {user && !isAuthor && (
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button variant="ghost" size="sm" className="mt-1 text-xs h-auto px-2 py-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
+                                <Flag className="mr-1 h-3 w-3" />
+                                Report
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Report this comment?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This will flag the comment for review by an administrator.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel disabled={isReporting}>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleReport(comment.id, comment.authorId)} disabled={isReporting}>
+                                    {isReporting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                    Confirm Report
+                                </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                )}
                 </div>
               </div>
            );

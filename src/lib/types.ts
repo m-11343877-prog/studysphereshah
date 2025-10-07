@@ -87,3 +87,13 @@ export type ShopItem = {
     price: number; // Price in StudyBucks
     imageUrl: string;
 };
+
+export type Report = {
+  id: string;
+  contentType: 'post' | 'discussion' | 'comment' | 'reply';
+  contentId: string;
+  contentCreatorId: string;
+  reportedById: string;
+  reportedAt: string | Timestamp;
+  status: 'pending' | 'reviewed';
+};

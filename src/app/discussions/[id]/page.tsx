@@ -10,14 +10,25 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { Separator } from '@/components/ui/separator';
-import { ChevronLeft, Loader2, Shield } from 'lucide-react';
+import { ChevronLeft, Loader2, Shield, Flag } from 'lucide-react';
 import { useTranslation } from '@/hooks/use-translation';
 import type { Discussion, DiscussionMessage } from '@/lib/types';
 import { useAuth } from '@/contexts/auth-context';
 import { useToast } from '@/hooks/use-toast';
-import { createReplyAction } from '@/app/actions';
+import { createReplyAction, createReportAction } from '@/app/actions';
 import { Card, CardContent } from '@/components/ui/card';
 import { formatDistanceToNow } from 'date-fns';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 
 export default function DiscussionDetailPage() {
   const { t } = useTranslation();
@@ -31,6 +42,7 @@ export default function DiscussionDetailPage() {
   const [loading, setLoading] = React.useState(true);
   const [reply, setReply] = React.useState('');
   const [isSubmitting, setIsSubmitting] = React.useState(false);
+  const [isReporting, setIsReporting] = React.useState(false);
 
   const fetchDiscussion = React.useCallback(async () => {
     setLoading(true);
@@ -76,6 +88,32 @@ export default function DiscussionDetailPage() {
       setIsSubmitting(false);
     }
   };
+  
+  const handleReport = async (contentType: 'discussion' | 'reply', contentId: string, creatorId: string) => {
+    if (!user) {
+      toast({ title: "Please log in to report content.", variant: "destructive" });
+      return;
+    }
+     if (user.id === creatorId) {
+      toast({ title: "Cannot Report", description: "You cannot report your own content.", variant: "destructive" });
+      return;
+    }
+    setIsReporting(true);
+    try {
+      await createReportAction({
+        contentType,
+        contentId,
+        contentCreatorId: creatorId,
+        reportedById: user.id
+      });
+      toast({ title: "Content Reported", description: "Thank you for your feedback. An admin will review this." });
+    } catch (error: any) {
+      toast({ title: "Reporting Failed", description: error.message || "Could not submit report.", variant: "destructive" });
+    } finally {
+      setIsReporting(false);
+    }
+  }
+
 
   const formatDate = (dateString: string | undefined) => {
     if (!dateString) return '';
@@ -88,6 +126,7 @@ export default function DiscussionDetailPage() {
   
   const originalPost: DiscussionMessage | undefined = discussion.messages[0];
   const replies: DiscussionMessage[] = discussion.messages.slice(1);
+  const isDiscussionAuthor = user?.id === discussion.author.id;
 
   const AuthorDisplay = ({ author }: { author: DiscussionMessage['author'] }) => {
     const displayRole = author.role === 'admin' ? author.baseRole : author.role;
@@ -109,8 +148,10 @@ export default function DiscussionDetailPage() {
     );
   };
 
-  const MessageDisplay = ({ message }: { message: DiscussionMessage }) => {
+  const MessageDisplay = ({ message, isOP = false }: { message: DiscussionMessage, isOP?: boolean }) => {
     const displayRole = message.author.role === 'admin' ? message.author.baseRole : message.author.role;
+    const isAuthor = user?.id === message.author.id;
+
     return (
         <div className="flex gap-4">
             <Link href={`/profile/${message.author.id}`}>
@@ -130,6 +171,31 @@ export default function DiscussionDetailPage() {
                 <div className="prose prose-sm max-w-none text-foreground/90 mt-2">
                     <p>{message.text}</p>
                 </div>
+                 {user && !isAuthor && (
+                    <AlertDialog>
+                        <AlertDialogTrigger asChild>
+                            <Button variant="ghost" size="sm" className="mt-2 text-xs h-auto px-2 py-1 text-muted-foreground hover:bg-destructive/10 hover:text-destructive">
+                                <Flag className="mr-1 h-3 w-3" />
+                                Report
+                            </Button>
+                        </AlertDialogTrigger>
+                        <AlertDialogContent>
+                            <AlertDialogHeader>
+                                <AlertDialogTitle>Report this content?</AlertDialogTitle>
+                                <AlertDialogDescription>
+                                    This will flag the content for review by an administrator.
+                                </AlertDialogDescription>
+                            </AlertDialogHeader>
+                            <AlertDialogFooter>
+                                <AlertDialogCancel disabled={isReporting}>Cancel</AlertDialogCancel>
+                                <AlertDialogAction onClick={() => handleReport(isOP ? 'discussion' : 'reply', isOP ? discussion.id : message.id, message.author.id)} disabled={isReporting}>
+                                    {isReporting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                                    Confirm Report
+                                </AlertDialogAction>
+                            </AlertDialogFooter>
+                        </AlertDialogContent>
+                    </AlertDialog>
+                )}
             </div>
         </div>
     );
@@ -159,7 +225,7 @@ export default function DiscussionDetailPage() {
         {originalPost && (
             <Card className="bg-muted/30 border-primary/20">
                 <CardContent className="p-6">
-                    <MessageDisplay message={originalPost} />
+                    <MessageDisplay message={originalPost} isOP={true} />
                 </CardContent>
             </Card>
         )}

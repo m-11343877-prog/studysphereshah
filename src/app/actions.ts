@@ -2,7 +2,7 @@
 'use server';
 
 import { z } from 'zod';
-import { createPost, getUser, createDiscussion, addReplyToDiscussion, updateDiscussionVote, addCommentToPost, deletePost, updatePostLike, createTeacherApplication, purchaseItem as purchaseItemFromDb } from '@/lib/firestore-service';
+import { createPost, getUser, createDiscussion, addReplyToDiscussion, updateDiscussionVote, addCommentToPost, deletePost, updatePostLike, createTeacherApplication, purchaseItem as purchaseItemFromDb, createReport } from '@/lib/firestore-service';
 import type { User } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
@@ -161,7 +161,7 @@ const deletePostSchema = z.object({
     authorId: z.string(),
 });
 
-export async function deletePostAction(values: z.infer<typeof deletePostSchema>) {
+export async function deletePostAction(values: zinfer<typeof deletePostSchema>) {
     const validation = deletePostSchema.safeParse(values);
     if (!validation.success) {
         throw new Error("Invalid input.");
@@ -242,4 +242,27 @@ export async function purchaseShopItemAction(values: z.infer<typeof purchaseItem
         // The service function throws specific errors, so we can re-throw them
         throw new Error(error.message);
     }
+}
+
+const reportSchema = z.object({
+  contentType: z.enum(['post', 'discussion', 'comment', 'reply']),
+  contentId: z.string(),
+  contentCreatorId: z.string(),
+  reportedById: z.string(),
+});
+
+export async function createReportAction(values: z.infer<typeof reportSchema>) {
+  const validation = reportSchema.safeParse(values);
+  if (!validation.success) {
+    throw new Error('Invalid report input.');
+  }
+
+  // Prevent users from reporting their own content
+  if (values.contentCreatorId === values.reportedById) {
+    throw new Error("You cannot report your own content.");
+  }
+  
+  await createReport(validation.data);
+  
+  return { success: true };
 }

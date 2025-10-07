@@ -22,7 +22,7 @@ import {
   deleteDoc,
   runTransaction,
 } from 'firebase/firestore';
-import type { Post, User, Discussion, DiscussionMessage, Comment, TeacherApplication } from './types';
+import type { Post, User, Discussion, DiscussionMessage, Comment, TeacherApplication, Report } from './types';
 import { notFound } from 'next/navigation';
 import { calculateLevel } from './level-system';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -617,4 +617,24 @@ export async function purchaseItem(userId: string, itemId: string, itemPrice: nu
         // Re-throw the specific error message to be displayed to the user
         throw serverError;
     });
+}
+
+// Report Functions
+export async function createReport(data: Omit<Report, 'id' | 'reportedAt' | 'status'>): Promise<string> {
+    const reportsCol = collection(db, 'reports');
+    const newReportData = {
+        ...data,
+        reportedAt: serverTimestamp(),
+        status: 'pending',
+    };
+    const docRef = await addDoc(reportsCol, newReportData).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: reportsCol.path,
+            operation: 'create',
+            requestResourceData: newReportData
+        } satisfies SecurityRuleContext);
+        errorEmitter.emit('permission-error', permissionError);
+        throw serverError;
+    });
+    return docRef.id;
 }
