@@ -161,7 +161,7 @@ const deletePostSchema = z.object({
     authorId: z.string(),
 });
 
-export async function deletePostAction(values: zinfer<typeof deletePostSchema>) {
+export async function deletePostAction(values: z.infer<typeof deletePostSchema>) {
     const validation = deletePostSchema.safeParse(values);
     if (!validation.success) {
         throw new Error("Invalid input.");
