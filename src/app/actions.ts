@@ -2,7 +2,7 @@
 'use server';
 
 import { z } from 'zod';
-import { createPost, getUser, createDiscussion, addReplyToDiscussion, updateDiscussionVote, addCommentToPost, deletePost, updatePostLike, createTeacherApplication, purchaseItem as purchaseItemFromDb, createReport } from '@/lib/firestore-service';
+import { createPost, getUser, createDiscussion, addReplyToDiscussion, updateDiscussionVote, addCommentToPost, deletePost, updatePostLike, createTeacherApplication, purchaseItem as purchaseItemFromDb, createReport, createMotivation } from '@/lib/firestore-service';
 import type { User } from '@/lib/types';
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
@@ -265,4 +265,20 @@ export async function createReportAction(values: z.infer<typeof reportSchema>) {
   await createReport(validation.data);
   
   return { success: true };
+}
+
+const motivationSchema = z.object({
+  text: z.string().min(10, "Motivation must be at least 10 characters long.").max(280, "Motivation cannot exceed 280 characters."),
+});
+
+export async function submitMotivationAction(values: z.infer<typeof motivationSchema>) {
+  const validation = motivationSchema.safeParse(values);
+  if (!validation.success) {
+    throw new Error('Invalid input.');
+  }
+
+  await createMotivation(values.text);
+  
+  revalidatePath('/motivation');
+  revalidatePath('/');
 }

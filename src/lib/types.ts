@@ -97,3 +97,9 @@ export type Report = {
   reportedAt: string | Timestamp;
   status: 'pending' | 'reviewed';
 };
+
+export type Motivation = {
+  id: string;
+  text: string;
+  createdAt: string | Timestamp;
+};

@@ -3,14 +3,14 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { getPosts, getDiscussions, getUsers } from '@/lib/firestore-service';
-import type { Post, Discussion, User } from '@/lib/types';
+import { getPosts, getDiscussions, getUsers, getMotivations } from '@/lib/firestore-service';
+import type { Post, Discussion, User, Motivation } from '@/lib/types';
 import PostCard from '@/components/post-card';
 import DiscussionCard from '@/components/discussion-card';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { ArrowRight, BookOpen, Loader2, MessageSquare, Trophy } from 'lucide-react';
+import { ArrowRight, BookOpen, Loader2, MessageSquare, Trophy, Sparkles } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
 
 const LeaderboardSnapshot = ({ users }: { users: User[] }) => {
@@ -42,25 +42,70 @@ const LeaderboardSnapshot = ({ users }: { users: User[] }) => {
   );
 };
 
+const MotivationSnapshot = ({ motivations }: { motivations: Motivation[] }) => {
+  const [randomMotivation, setRandomMotivation] = useState<Motivation | null>(null);
+
+  useEffect(() => {
+    if (motivations.length > 0) {
+      const randomIndex = Math.floor(Math.random() * motivations.length);
+      setRandomMotivation(motivations[randomIndex]);
+    }
+  }, [motivations]);
+
+  if (!randomMotivation) {
+    return (
+        <Card>
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-2xl font-headline">
+                    <Sparkles className="h-6 w-6 text-primary" />
+                    Daily Motivation
+                </CardTitle>
+            </CardHeader>
+            <CardContent>
+                <p className="text-muted-foreground italic">No motivations posted yet. Be the first!</p>
+            </CardContent>
+        </Card>
+    );
+  }
+
+  return (
+    <Card>
+        <CardHeader>
+            <CardTitle className="flex items-center gap-2 text-2xl font-headline">
+                <Sparkles className="h-6 w-6 text-primary" />
+                Daily Motivation
+            </CardTitle>
+        </CardHeader>
+        <CardContent>
+            <blockquote className="italic text-foreground/80">"{randomMotivation.text}"</blockquote>
+            <p className="text-right text-sm text-muted-foreground mt-2">- Anonymous</p>
+        </CardContent>
+    </Card>
+  );
+};
+
 
 export default function HomePage() {
   const [posts, setPosts] = useState<Post[]>([]);
   const [discussions, setDiscussions] = useState<Discussion[]>([]);
   const [users, setUsers] = useState<User[]>([]);
+  const [motivations, setMotivations] = useState<Motivation[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchDashboardData = async () => {
       setLoading(true);
       try {
-        const [fetchedPosts, fetchedDiscussions, fetchedUsers] = await Promise.all([
+        const [fetchedPosts, fetchedDiscussions, fetchedUsers, fetchedMotivations] = await Promise.all([
           getPosts(4),
           getDiscussions(),
-          getUsers()
+          getUsers(),
+          getMotivations()
         ]);
         setPosts(fetchedPosts);
         setDiscussions(fetchedDiscussions.slice(0,3));
         setUsers(fetchedUsers);
+        setMotivations(fetchedMotivations);
       } catch (error) {
         console.error("Failed to fetch dashboard data:", error);
       } finally {
@@ -137,7 +182,7 @@ export default function HomePage() {
           </Card>
         </div>
 
-        {/* Sidebar: Leaderboard */}
+        {/* Sidebar: Leaderboard & Motivation */}
         <div className="lg:col-span-1 space-y-8">
           <Card>
              <CardHeader className="flex flex-row items-center justify-between">
@@ -161,6 +206,13 @@ export default function HomePage() {
               )}
             </CardContent>
           </Card>
+          
+          {loading ? (
+             <Skeleton className="h-48 w-full" />
+          ) : (
+             <MotivationSnapshot motivations={motivations} />
+          )}
+
         </div>
       </div>
     </div>

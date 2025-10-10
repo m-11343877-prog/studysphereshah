@@ -11,7 +11,7 @@ import {
 import { usePathname } from "next/navigation";
 import Link from 'next/link';
 import { useTranslation } from "@/hooks/use-translation";
-import { LayoutGrid, MessageSquare, Trophy, Info, PlusCircle, Settings, LogOut, Users, BookHeart, ShoppingBag, Home } from "lucide-react";
+import { LayoutGrid, MessageSquare, Trophy, Info, PlusCircle, Settings, LogOut, Users, BookHeart, ShoppingBag, Home, Sparkles } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 import { cn } from "@/lib/utils";
 
@@ -24,6 +24,7 @@ const AppSidebar = () => {
         { href: "/", label: "Home", icon: Home },
         { href: "/discussions", label: t('header.discussions'), icon: MessageSquare },
         { href: "/posts", label: t('header.share'), icon: PlusCircle },
+        { href: "/motivation", label: "Motivation", icon: Sparkles },
         { href: "/shop", label: t('header.shop'), icon: ShoppingBag },
         { href: "/leaderboard", label: t('header.leaderboard'), icon: Trophy },
         { href: "/people", label: t('header.people'), icon: Users },

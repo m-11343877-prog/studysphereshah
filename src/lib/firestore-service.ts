@@ -22,7 +22,7 @@ import {
   deleteDoc,
   runTransaction,
 } from 'firebase/firestore';
-import type { Post, User, Discussion, DiscussionMessage, Comment, TeacherApplication, Report } from './types';
+import type { Post, User, Discussion, DiscussionMessage, Comment, TeacherApplication, Report, Motivation } from './types';
 import { notFound } from 'next/navigation';
 import { calculateLevel } from './level-system';
 import { errorEmitter } from '@/firebase/error-emitter';
@@ -637,4 +637,31 @@ export async function createReport(data: Omit<Report, 'id' | 'reportedAt' | 'sta
         throw serverError;
     });
     return docRef.id;
+}
+
+// Motivation Functions
+export async function createMotivation(text: string): Promise<string> {
+    const motivationsCol = collection(db, 'motivations');
+    const newMotivationData = {
+        text,
+        createdAt: serverTimestamp(),
+    };
+    const docRef = await addDoc(motivationsCol, newMotivationData).catch(async (serverError) => {
+        const permissionError = new FirestorePermissionError({
+            path: motivationsCol.path,
+            operation: 'create',
+            requestResourceData: newMotivationData
+        } satisfies SecurityRuleContext);
+        errorEmitter.emit('permission-error', permissionError);
+        throw serverError;
+    });
+    return docRef.id;
+}
+
+export async function getMotivations(): Promise<Motivation[]> {
+    const motivationsCol = collection(db, 'motivations');
+    const q = query(motivationsCol, orderBy('createdAt', 'desc'));
+    const snapshot = await getDocs(q);
+    const motivations = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() } as Motivation));
+    return formatTimestamps(motivations);
 }
