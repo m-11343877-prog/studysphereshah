@@ -158,6 +158,12 @@
         "grade_label": "年级/中",
         "grade_placeholder": "选择一个级别",
         "grades": {
+            "year1": "一年级",
+            "year2": "二年级",
+            "year3": "三年级",
+            "year4": "四年级",
+            "year5": "五年级",
+            "year6": "六年级",
             "form1": "中一",
             "form2": "中二",
             "form3": "中三",
@@ -261,7 +267,8 @@
             "rank": "排名",
             "user": "用户",
             "role": "角色",
-            "points": "积分"
+            "points": "积分",
+            "lifetimePoints": "终身积分"
         },
         "tabs": {
             "teachers": "教师",

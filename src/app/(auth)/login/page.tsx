@@ -1,3 +1,4 @@
+
 // src/app/(auth)/login/page.tsx
 "use client";
 
@@ -21,7 +22,6 @@ export default function LoginPage() {
     const [signupFullName, setSignupFullName] = useState('');
     const [signupEmail, setSignupEmail] = useState('');
     const [signupSchool, setSignupSchool] = useState('');
-    const [signupOtherSchool, setSignupOtherSchool] = useState('');
     const [signupPassword, setSignupPassword] = useState('');
     const [signupConfirmPassword, setSignupConfirmPassword] = useState('');
     const [isSignupLoading, setIsSignupLoading] = useState(false);
@@ -49,12 +49,8 @@ export default function LoginPage() {
     }, [signupFullName]);
 
     useEffect(() => {
-        if (signupSchool === 'Other') {
-            setSchoolPreview(signupOtherSchool || 'Your School');
-        } else {
-            setSchoolPreview(signupSchool || 'Your School');
-        }
-    }, [signupSchool, signupOtherSchool]);
+        setSchoolPreview(signupSchool || 'Your School');
+    }, [signupSchool]);
 
 
     const handleLogin = async (e: React.FormEvent) => {
@@ -76,10 +72,9 @@ export default function LoginPage() {
             toast({ title: "Signup Failed", description: "Passwords do not match.", variant: "destructive" });
             return;
         }
-
-        const finalSchoolName = signupSchool === 'Other' ? signupOtherSchool : signupSchool;
-        if (!finalSchoolName) {
-            toast({ title: "Signup Failed", description: "Please select or enter your school name.", variant: "destructive" });
+        
+        if (!signupSchool) {
+            toast({ title: "Signup Failed", description: "Please enter your school name.", variant: "destructive" });
             return;
         }
 
@@ -89,7 +84,7 @@ export default function LoginPage() {
         
         const { success, error } = await signup(signupEmail, signupPassword, { 
             name: signupFullName, 
-            school: finalSchoolName,
+            school: signupSchool,
             role: isTeacher ? 'teacher' : 'student' 
         });
 
@@ -190,27 +185,17 @@ export default function LoginPage() {
                                 <input type="text" id="fullName" placeholder="Full Name (Permanent)" required value={signupFullName} onChange={e => setSignupFullName(e.target.value)} />
                             </div>
                             
-                            <div className="input-group">
+                           <div className="input-group">
                                 <i className="fas fa-school"></i>
-                                <select id="schoolName" required value={signupSchool} onChange={e => setSignupSchool(e.target.value)}>
-                                    <option value="" disabled>Select Your School</option>
-                                    <option value="SMK Sultan Abdul Samad">SMK Sultan Abdul Samad</option>
-                                    <option value="SMK Puteri Wilayah">SMK Puteri Wilayah</option>
-                                    <option value="SMK Aminuddin Baki">SMK Aminuddin Baki</option>
-                                    <option value="SMK Seri Bintang Utara">SMK Seri Bintang Utara</option>
-                                    <option value="SMK Bandar Utama Damansara">SMK Bandar Utama Damansara</option>
-                                    <option value="SMK Seksyen 9 Shah Alam">SMK Seksyen 9 Shah Alam</option>
-                                    <option value="SMK Convent Bukit Nanas">SMK Convent Bukit Nanas</option>
-                                    <option value="Other">Other (Please specify)</option>
-                                </select>
+                                <input 
+                                    type="text" 
+                                    id="schoolName" 
+                                    placeholder="Your School Name (Permanent)" 
+                                    required 
+                                    value={signupSchool} 
+                                    onChange={e => setSignupSchool(e.target.value)} 
+                                />
                             </div>
-                            
-                            {signupSchool === 'Other' && (
-                                <div className="input-group" id="otherSchoolContainer">
-                                    <i className="fas fa-pen"></i>
-                                    <input type="text" id="otherSchool" placeholder="Enter your school name" value={signupOtherSchool} onChange={e => setSignupOtherSchool(e.target.value)} />
-                                </div>
-                            )}
                             
                             <div className="input-group">
                                 <i className="fas fa-envelope"></i>

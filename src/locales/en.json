@@ -178,6 +178,12 @@
         "grade_label": "Grade/Form",
         "grade_placeholder": "Select a level",
         "grades": {
+            "year1": "Year 1",
+            "year2": "Year 2",
+            "year3": "Year 3",
+            "year4": "Year 4",
+            "year5": "Year 5",
+            "year6": "Year 6",
             "form1": "Form 1",
             "form2": "Form 2",
             "form3": "Form 3",
@@ -281,7 +287,8 @@
             "rank": "Rank",
             "user": "User",
             "role": "Role",
-            "points": "Points"
+            "points": "Points",
+            "lifetimePoints": "Lifetime Points"
         },
         "tabs": {
             "teachers": "Teachers",

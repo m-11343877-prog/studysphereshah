@@ -160,6 +160,12 @@
         "grade_label": "Tingkatan/Darjah",
         "grade_placeholder": "Pilih tahap",
         "grades": {
+            "year1": "Tahun 1",
+            "year2": "Tahun 2",
+            "year3": "Tahun 3",
+            "year4": "Tahun 4",
+            "year5": "Tahun 5",
+            "year6": "Tahun 6",
             "form1": "Tingkatan 1",
             "form2": "Tingkatan 2",
             "form3": "Tingkatan 3",
@@ -263,7 +269,8 @@
             "rank": "Kedudukan",
             "user": "Pengguna",
             "role": "Peranan",
-            "points": "Mata"
+            "points": "Mata",
+            "lifetimePoints": "Mata Sepanjang Hayat"
         },
         "tabs": {
             "teachers": "Guru",

@@ -1,3 +1,4 @@
+
 // src/components/content-moderation-form.tsx
 "use client";
 
@@ -233,6 +234,12 @@ export default function ContentModerationForm({ onPostCreated }: ContentModerati
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
+                          <SelectItem value="year1">Year 1</SelectItem>
+                          <SelectItem value="year2">Year 2</SelectItem>
+                          <SelectItem value="year3">Year 3</SelectItem>
+                          <SelectItem value="year4">Year 4</SelectItem>
+                          <SelectItem value="year5">Year 5</SelectItem>
+                          <SelectItem value="year6">Year 6</SelectItem>
                           <SelectItem value="form1">{t('share_form.grades.form1')}</SelectItem>
                           <SelectItem value="form2">{t('share_form.grades.form2')}</SelectItem>
                           <SelectItem value="form3">{t('share_form.grades.form3')}</SelectItem>
