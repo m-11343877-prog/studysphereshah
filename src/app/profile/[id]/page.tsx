@@ -40,6 +40,7 @@ import { useToast } from "@/hooks/use-toast";
 import { shopItems } from "@/lib/shop-items";
 import { Progress } from "@/components/ui/progress";
 import { getLevelProgress } from "@/lib/level-system";
+import { awardsMap } from "@/lib/awards";
 
 // SVG Icons
 const CameraIcon = () => (
@@ -106,15 +107,6 @@ export default function ProfilePage() {
   
   const [userPosts, setUserPosts] = useState<Post[]>([]);
   
-  // Dummy awards data for now
-  const awardsMap: { [key: string]: { name: string, description: string } } = {
-    'top_contributor_s1_2024': {
-      name: 'Top Contributor (S1 2024)',
-      description: 'Awarded for being the #1 contributor in the first semester of 2024.'
-    }
-  };
-
-
   useEffect(() => {
     if (!userId) return;
 
@@ -266,7 +258,7 @@ export default function ProfilePage() {
   
   const activeEffect = shopItems.find(item => item.id === profileUser.activeProfileEffect);
   const userInventoryItems = shopItems.filter(item => profileUser.inventory?.includes(item.id));
-  const userAwards = (profileUser.awards || []).map(id => awardsMap[id]).filter(Boolean);
+  const userAwards = (profileUser.awards || []).map(id => ({...awardsMap[id], id})).filter(Boolean);
 
   const displayRole = profileUser.role === 'admin' ? profileUser.baseRole : profileUser.role;
   const userPoints = profileUser.points ?? 0;
@@ -586,8 +578,9 @@ export default function ProfilePage() {
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Awards & Achievements</DialogTitle>
-                    <DialogDescription>
-                        A collection of all awards earned by {profileUser.displayName}.
+                     <DialogDescription>
+                        A collection of all awards earned by {profileUser.displayName}. 
+                        <Link href="/awards" className="text-primary underline ml-1">See all available awards</Link>.
                     </DialogDescription>
                 </DialogHeader>
                 <div className="py-4">
