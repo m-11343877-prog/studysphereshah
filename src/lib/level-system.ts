@@ -10,7 +10,8 @@ export const getExpForNextLevel = (level: number): number => {
 // The formula is a sum of an arithmetic series: totalExp = 500 * (level * (level - 1) / 2)
 export const getTotalExpForLevel = (level: number): number => {
   if (level <= 1) return 0;
-  return 500 * (level * (level - 1)) / 2;
+  // Corrected formula for arithmetic series sum.
+  return (250 * (level - 1) * level);
 };
 
 // Calculates a user's current level based on their total EXP.
