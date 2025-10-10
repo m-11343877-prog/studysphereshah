@@ -9,6 +9,7 @@ const nextConfig: NextConfig = {
     ignoreDuringBuilds: true,
   },
   images: {
+    unoptimized: true, // Forces Next.js to serve images directly without optimization
     remotePatterns: [
       {
         protocol: 'https',
