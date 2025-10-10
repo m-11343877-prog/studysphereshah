@@ -38,49 +38,49 @@ const AppSidebar = () => {
     ]
 
     return (
-        <aside className="w-64 flex-col h-screen sticky top-0 bg-[hsl(348_31%_15%)] text-white p-4 hidden md:flex border-r border-border/20">
+        <aside className="w-60 flex-col h-screen sticky top-0 bg-[hsl(348_31%_15%)] text-white p-4 hidden md:flex border-r border-border/20">
           <div className="p-4 mb-4 border-b border-white/10">
              <Link href="/" className="flex items-center gap-3">
                 <div className="bg-primary/10 p-2 rounded-lg">
-                    <BookHeart className="text-primary" />
+                    <BookHeart className="text-primary h-5 w-5" />
                 </div>
-                <span className="text-xl font-bold font-headline text-white">
+                <span className="text-lg font-bold font-headline text-white">
                     StudySphere
                 </span>
             </Link>
           </div>
         <nav className="flex flex-col flex-1">
-          <ul className="flex-1 space-y-2">
+          <ul className="flex-1 space-y-1">
             {menuItems.map(item => (
                 <li key={item.href}>
                     <Link href={item.href}>
                         <span className={cn(
-                            "flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all text-white/70 hover:bg-white/10 hover:text-white",
+                            "flex items-center gap-3 px-3 py-2 rounded-md transition-all text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white",
                             (pathname === item.href) && "bg-white/10 text-white"
                         )}>
-                            <item.icon className="h-5 w-5" />
+                            <item.icon className="h-4 w-4" />
                             <span>{item.label}</span>
                         </span>
                     </Link>
                 </li>
             ))}
           </ul>
-           <ul>
+           <ul className="space-y-1">
             {bottomMenuItems.map(item => (
                 <li key={item.label}>
                     {item.href ? (
                         <Link href={item.href}>
                              <span className={cn(
-                                "flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all text-white/70 hover:bg-white/10 hover:text-white",
+                                "flex items-center gap-3 px-3 py-2 rounded-md transition-all text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white",
                                 pathname.startsWith(item.href) && "bg-white/10 text-white"
                             )}>
-                                <item.icon className="h-5 w-5" />
+                                <item.icon className="h-4 w-4" />
                                 <span>{item.label}</span>
                             </span>
                         </Link>
                     ) : (
-                         <button onClick={item.onClick} className="w-full flex items-center gap-3 px-4 py-2.5 rounded-lg transition-all text-white/70 hover:bg-white/10 hover:text-white">
-                            <item.icon className="h-5 w-5" />
+                         <button onClick={item.onClick} className="w-full flex items-center gap-3 px-3 py-2 rounded-md transition-all text-sm font-medium text-white/70 hover:bg-white/10 hover:text-white">
+                            <item.icon className="h-4 w-4" />
                             <span>{item.label}</span>
                         </button>
                     )}
@@ -93,5 +93,3 @@ const AppSidebar = () => {
 }
 
 export default AppSidebar;
-
-    
