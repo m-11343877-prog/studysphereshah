@@ -124,7 +124,7 @@ export default function CommentSection({ comments, postId, onCommentPosted }: Co
                   <div className="flex items-baseline gap-2">
                     <Link href={`/profile/${comment.author.id}`} className="font-semibold hover:underline">{comment.author.name}</Link>
                     {comment.author.role === 'admin' && <Badge className="admin-badge"><Shield className="mr-1 h-3 w-3" />Admin</Badge>}
-                    <Badge variant="outline" className="text-xs font-bold">{comment.author.level}</Badge>
+                    <Badge variant="outline" className="text-xs font-bold">{comment.author.level || 1}</Badge>
                     {displayRole && <Badge variant="outline" className="text-xs capitalize">{displayRole}</Badge>}
                     <p className="text-xs text-muted-foreground">{formatDate(comment.createdAt as string)}</p>
                   </div>
