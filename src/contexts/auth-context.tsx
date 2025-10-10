@@ -51,6 +51,8 @@ const createNewUserFromFirebaseAuth = async (fbUser: FirebaseUser): Promise<User
         school: "Not Set",
         aboutMe: "",
         interests: [],
+        contributions: 0,
+        commentsCount: 0,
         createdAt: serverTimestamp(),
     };
     await createUser(newUser);
@@ -118,6 +120,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         school: data.school,
         aboutMe: "",
         interests: [],
+        contributions: 0,
+        commentsCount: 0,
         createdAt: serverTimestamp(),
       };
       

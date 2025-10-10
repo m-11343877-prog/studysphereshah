@@ -159,6 +159,7 @@ export async function createPost(post: Omit<Post, 'id' | 'createdAt' | 'comments
       exp: increment(100),
       points: increment(10),
       level: newLevel,
+      contributions: increment(1),
     };
 
     if (newLevel > oldLevel) {
@@ -209,6 +210,7 @@ export async function addCommentToPost(data: { postId: string, text: string, aut
             exp: increment(20),
             points: increment(2),
             level: newLevel,
+            commentsCount: increment(1),
         };
 
         if (newLevel > oldLevel) {
@@ -244,6 +246,7 @@ export async function deletePost(postId: string, userId: string): Promise<void> 
     batch.update(userRef, {
         exp: increment(-100),
         points: increment(-10),
+        contributions: increment(-1),
     });
     
     batch.commit().catch(async (serverError) => {
@@ -440,6 +443,7 @@ export async function addReplyToDiscussion(data: { discussionId: string; text: s
             exp: increment(20),
             points: increment(2),
             level: newLevel,
+            commentsCount: increment(1),
         };
 
         if (newLevel > oldLevel) {

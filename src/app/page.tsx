@@ -7,11 +7,13 @@ import { getPosts, getDiscussions, getUsers, getMotivations } from '@/lib/firest
 import type { Post, Discussion, User, Motivation } from '@/lib/types';
 import PostCard from '@/components/post-card';
 import DiscussionCard from '@/components/discussion-card';
+import Tasks from '@/components/tasks';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ArrowRight, BookOpen, Loader2, MessageSquare, Trophy, Sparkles } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useAuth } from '@/contexts/auth-context';
 
 const LeaderboardSnapshot = ({ users }: { users: User[] }) => {
   const getRankColor = (rank: number) => {
@@ -91,6 +93,7 @@ export default function HomePage() {
   const [users, setUsers] = useState<User[]>([]);
   const [motivations, setMotivations] = useState<Motivation[]>([]);
   const [loading, setLoading] = useState(true);
+  const { user, updateUser } = useAuth();
 
   useEffect(() => {
     const fetchDashboardData = async () => {
@@ -131,6 +134,9 @@ export default function HomePage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Main Content: Contributions & Discussions */}
         <div className="lg:col-span-2 space-y-8">
+          
+          {user && <Tasks user={user} onUpdateUser={updateUser} />}
+
           {/* Recent Contributions */}
           <Card>
             <CardHeader className="flex flex-row items-center justify-between">

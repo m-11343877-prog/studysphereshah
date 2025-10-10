@@ -1,6 +1,21 @@
 // src/lib/types.ts
 import { Timestamp } from 'firebase/firestore';
 
+export type Task = {
+  id: 'post' | 'comment';
+  description: string;
+  target: number;
+  current: number;
+  exp: number;
+  points: number;
+  completed: boolean;
+};
+
+export type UserDailyTasks = {
+  tasks: Task[];
+  lastUpdated: string; // ISO date string
+};
+
 export type User = {
   id: string;
   name: string; // Government name
@@ -17,11 +32,13 @@ export type User = {
   aboutMe?: string;
   interests?: string[];
   banner?: string;
-  contributions?: number;
+  contributions: number;
+  commentsCount: number;
   createdAt?: string | Timestamp;
   inventory?: string[]; // Array of shop item IDs
   activeProfileEffect?: string; // ID of the active shop item
   awards?: string[]; // Array of award IDs
+  dailyTasks?: UserDailyTasks;
 };
 
 export type Comment = {

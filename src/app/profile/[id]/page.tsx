@@ -1,5 +1,3 @@
-
-
 // src/app/profile/[id]/page.tsx
 "use client";
 
@@ -140,12 +138,6 @@ export default function ProfilePage() {
         const userContributions = allPosts.filter(p => p.authorId === userId);
         setUserPosts(userContributions);
 
-        if (fetchedUser.contributions !== userContributions.length) {
-            await updateFirestoreUser(fetchedUser.id, { contributions: userContributions.length });
-            setProfileUser(prev => prev ? { ...prev, contributions: userContributions.length } : null);
-        }
-
-
       } catch (error) {
         console.error("Failed to fetch profile data:", error);
         notFound();
@@ -269,7 +261,7 @@ export default function ProfilePage() {
   
   const isOwnProfile = currentUser?.id === profileUser.id;
   const isAdminViewing = currentUser?.role === 'admin';
-  const contributionsCount = userPosts.length;
+  const contributionsCount = profileUser.contributions;
   const bannerUrl = profileUser.banner || 'https://images.unsplash.com/photo-1579546929662-711aa81148cf?w=1200&h=300&fit=crop';
   
   const activeEffect = shopItems.find(item => item.id === profileUser.activeProfileEffect);
