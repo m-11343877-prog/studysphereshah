@@ -69,11 +69,11 @@ export default function AboutPage() {
       <section className="py-16 bg-muted/20">
         <div className="container mx-auto text-center">
             <div className="flex flex-col items-center gap-4 animate-fade-in-up">
-                <Image 
+                <img 
                     src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAMIAAAEDCAMAAABQ/CumAAABklBMVEX///8AAAD4+lTVFhHz8/MAFFILUxXQ0NDc3NwjIyOlpaX//1fTAAB/f39lZWXi4uLq6urCwsKQkJBJSUlBQUEAAD75+fnfYmDDw8O6urqamprs7OzY2NiXl5fx8fGenp4ARgAASwCqqqoAAElSUlJtbW02NjYAQQBbW1tjY2OxsbERERFQUFB3d3csLCwbGxuIiIgADlDS1EcAAE07OzsAAEYxMTH/9lHh40ympzi0tj3HyUPV10h/gCv44N/q7E/qn55kZSJ2dyjZOziyszzxwsHnkZD0z89ZWh6enzXTxkfus7LM18333dzXJCCMjS91k3jrpKPcVFJegmHvuLfgamhCSXGjtqU2NxIYGAhHRxjEuESvpEAAABAAAB43M0H1506glj1WXH4AACfje3qTl6vbSUdBb0aIoIozO2h/g5u3xbiprLw1aDorLA4YDyBXThxOS1hnXiKNgzp9dDcfGjRfWDI/OC0pHwInHhJIRlVIQSUpJTohIgsaERo4MCMAKgAiLWAhXyhlaoidoLIQEAU8U/cTAAAgAElFTkSuQmCC" 
                     alt="Sekolah Sains Sultan Haji Ahmad Shah Logo" 
-                    width={150} 
-                    height={150} 
+                    width="150" 
+                    height="150" 
                     className="transition-transform duration-500 hover:scale-110"
                 />
                 <h3 className="text-2xl font-semibold font-headline text-foreground">
