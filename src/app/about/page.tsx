@@ -70,7 +70,7 @@ export default function AboutPage() {
         <div className="container mx-auto text-center">
             <div className="flex flex-col items-center gap-4 animate-fade-in-up">
                 <Image 
-                    src="/shahs-logo.png" 
+                    src="https://upload.wikimedia.org/wikipedia/en/c/c8/SHAH_PEKAN_LOGO.png" 
                     alt="Sekolah Sains Sultan Haji Ahmad Shah Logo" 
                     width={150} 
                     height={150} 
